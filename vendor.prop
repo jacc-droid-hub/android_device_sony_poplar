@@ -1,8 +1,8 @@
 # Radio
 persist.vendor.radio.block_allow_data=1
 
-# Ultra-Dim
-vendor.ultra_dim.default=17500
+# Ultra-Dim: default is the WLED full-scale current from the kernel dts (qcom,fs-curr-ua)
+vendor.ultra_dim.default=20000
 vendor.ultra_dim.low=5000
 
 # XperiaParts charge profile: FG aging profiles 0 (4380 mV) .. 4 (4245 mV)
@@ -21,3 +21,6 @@ ro.vendor.recovery.usb.adb.pid=0x01F3
 # Sony USB product ID suffix (0x<mode>1F3): yoshino-common's USB configs and XperiaParts USB
 # mass storage build their product IDs from it
 ro.vendor.usb.pid_suffix=1F3
+
+# Stock XZ1: pause NFC polling while the camera is open (CameraServiceProxy)
+ro.camera.notify_nfc=1
