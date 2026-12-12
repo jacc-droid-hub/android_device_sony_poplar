@@ -21,6 +21,3 @@ ro.vendor.recovery.usb.adb.pid=0x01F3
 # Sony USB product ID suffix (0x<mode>1F3): yoshino-common's USB configs and XperiaParts USB
 # mass storage build their product IDs from it
 ro.vendor.usb.pid_suffix=1F3
-
-# Stock XZ1: pause NFC polling while the camera is open (CameraServiceProxy)
-ro.camera.notify_nfc=1
