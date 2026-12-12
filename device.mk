@@ -7,17 +7,17 @@
 ### COMMON
 $(call inherit-product, device/sony/yoshino-common/yoshino.mk)
 ### PROPRIETARY VENDOR FILES
-$(call inherit-product, vendor/sony/lilac/lilac-vendor.mk)
+$(call inherit-product, vendor/sony/poplar/poplar-vendor.mk)
 
-DEVICE_PATH := device/sony/lilac
+DEVICE_PATH := device/sony/poplar
 
 # Soong
 PRODUCT_SOONG_NAMESPACES += \
     $(DEVICE_PATH)
 
 # Device uses high-density artwork where available
-PRODUCT_AAPT_CONFIG := normal hdpi xhdpi
-PRODUCT_AAPT_PREF_CONFIG := xhdpi
+PRODUCT_AAPT_CONFIG := normal hdpi xhdpi xxhdpi
+PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 
 DEVICE_PACKAGE_OVERLAYS += \
     $(DEVICE_PATH)/overlay
@@ -27,10 +27,10 @@ PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += \
 
 ### DEVICE INIT
 PRODUCT_PACKAGES += \
-    init.recovery.lilac \
-    init.lilac \
-    fstab.lilac \
-    ueventd.lilac
+    init.recovery.poplar \
+    init.poplar \
+    fstab.poplar \
+    ueventd.poplar
 
 ### LIGHT
 TARGET_USE_YOSHINO_LIGHT_SERVICE := true
@@ -38,12 +38,6 @@ TARGET_USE_YOSHINO_LIGHT_SERVICE := true
 ### NFC
 PRODUCT_PACKAGES += \
     android.hardware.nfc@1.1-service
-
-### POWER
-TARGET_USE_CUSTOM_POWERHINT := true
-
-PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/config/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
 ### Stock camera: whitelist CameraCommon like stock (see the file)
 PRODUCT_COPY_FILES += \

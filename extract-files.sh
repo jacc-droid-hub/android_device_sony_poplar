@@ -6,37 +6,20 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-LILAC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-# Bytes of the file at an offset, as lowercase hex
-function hex_at() {
-    od -An -tx1 -v -j "$(( $2 ))" -N "$(( ${#3} / 2 ))" "$1" | tr -d ' \n'
-}
-
-# Raise the flashlight from Sony's 25 mA to 150 mA (total for both LEDs): chip_vr_torch_turnon
-# passes a fixed 25000 uA to chip_torch_set_current. Point its branch 2 bytes earlier and
-# replace the two no-op branches and the 25000 load with a 150000 load (the XDA
-# "low flashlight brightness fix" by S-trace). Patches nothing unless all the bytes match.
-function torch_150ma() {
-    local file="$1" branch="$2" old_branch="$3" new_branch="$4" load="$5" old_load="$6" new_load="$7"
-    if [ "$(hex_at "$file" "$branch" "$old_branch")" != "$old_branch" ] ||
-            [ "$(hex_at "$file" "$load" "$old_load")" != "$old_load" ]; then
-        echo "${file##*/}: not the expected libcameralight, flashlight left at 25 mA" >&2
-        return 0
-    fi
-    printf "$(sed 's/../\\x&/g' <<< "$new_branch")" | dd of="$file" bs=1 seek="$(( branch ))" conv=notrunc status=none
-    printf "$(sed 's/../\\x&/g' <<< "$new_load")" | dd of="$file" bs=1 seek="$(( load ))" conv=notrunc status=none
-}
+DEVICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Called by yoshino-common's extract-files.sh with this device's blob root
 function device_fixups() {
     local DEVICE_ROOT="$1"
-    local PATCHELF="${PATCHELF:-${LILAC_DIR}/tools/patchelf-0_9}"
+    local PATCHELF="${PATCHELF:-${DEVICE_DIR}/tools/patchelf-0_9}"
 
     # Fix referenced set_sched_policy for stock audio hal
     "${PATCHELF}" --replace-needed "libcutils.so" "libprocessgroup.so" "${DEVICE_ROOT}"/vendor/lib/hw/audio.primary.msm8998.so
 
-    torch_150ma "${DEVICE_ROOT}"/vendor/lib/libcameralight.so 0x4d52 3c 3b 0x4dcc 00e0ffe746f2a810 44f6f010c0f20200
+    # Headphones at RX digital volume 84 (the file's default, the cleanest maximum) like lilac,
+    # not stock's 76: drop the headphones path's own RX1/RX2 volume
+    sed -i '/<path name="headphones">/,/<\/path>/{/name="RX[12] Digital Volume" value="76"/d}' \
+        "${DEVICE_ROOT}"/vendor/etc/mixer_paths_tasha.xml
 }
 
 # If we're being sourced by the common script that we called,
@@ -47,10 +30,11 @@ fi
 
 set -e
 
-export DEVICE=lilac
+export DEVICE=poplar
 export DEVICE_COMMON=yoshino-common
 export VENDOR=sony
 
 export DEVICE_BRINGUP_YEAR=2017
 
-"${LILAC_DIR}/../${DEVICE_COMMON}/extract-files.sh" "$@"
+# The shared blobs come from the XZ1 Compact: extract only this phone's own
+"${DEVICE_DIR}/../${DEVICE_COMMON}/extract-files.sh" --only-device "$@"
