@@ -20,6 +20,8 @@ function device_fixups() {
     # not stock's 76: drop the headphones path's own RX1/RX2 volume
     sed -i '/<path name="headphones">/,/<\/path>/{/name="RX[12] Digital Volume" value="76"/d}' \
         "${DEVICE_ROOT}"/vendor/etc/mixer_paths_tasha.xml
+
+    torch_150ma "${DEVICE_ROOT}"/vendor/lib/libcameralight.so 0x4d52 3c 3b 0x4dcc 00e0ffe746f2a810 44f6f010c0f20200
 }
 
 # If we're being sourced by the common script that we called,
